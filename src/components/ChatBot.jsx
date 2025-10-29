@@ -16,10 +16,10 @@ const ChatBot = () => {
   const messagesEndRef = useRef(null);
   const textareaRef = useRef(null);
 
-  // Free Gemini API configuration
-  const GEMINI_API_KEY = "AIzaSyDsRtCt4VDpP-nzyNBTSHmC_BQWWGBZrJc"; // Replace with your free API key
-  const GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent";
-
+  // Gemini API configuration (updated to supported model: gemini-2.5-flash)
+  const GEMINI_API_KEY = import.meta.env.VITE_GEMINI_API; // Your free API key from Google AI Studio
+  const GEMINI_API_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent";
+  
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
@@ -35,7 +35,26 @@ const ChatBot = () => {
     }
   }, [inputMessage]);
 
+  // Helper to list available models (for debugging)
+  const listAvailableModels = async () => {
+    try {
+      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${GEMINI_API_KEY}`);
+      if (response.ok) {
+        const data = await response.json();
+        console.log("Available Models:", data.models.map(m => ({ name: m.name, supportedGenerationMethods: m.supportedGenerationMethods })));
+      } else {
+        console.error("Failed to list models:", response.status);
+      }
+    } catch (error) {
+      console.error("Error listing models:", error);
+    }
+  };
+
   const analyzeWithGemini = async (userMessage) => {
+    if (!GEMINI_API_KEY) {
+      throw new Error("API key not found. Check your .env file.");
+    }
+
     try {
       const healthContext = `
         You are HealthMate AI, a friendly and professional healthcare assistant. You help users with:
@@ -62,11 +81,15 @@ const ChatBot = () => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          contents: [{
-            parts: [{
-              text: healthContext
-            }]
-          }],
+          contents: [
+            {
+              parts: [
+                {
+                  text: healthContext
+                }
+              ]
+            }
+          ],
           generationConfig: {
             temperature: 0.7,
             topK: 40,
@@ -77,15 +100,21 @@ const ChatBot = () => {
       });
 
       if (!response.ok) {
-        throw new Error(`API error: ${response.status}`);
+        const errorText = await response.text();
+        console.error("Full API Error:", errorText);
+        if (response.status === 404) {
+          // Auto-debug: List models on 404
+          await listAvailableModels();
+        }
+        throw new Error(`API error: ${response.status} - ${errorText}`);
       }
 
       const data = await response.json();
       
-      if (data.candidates && data.candidates[0].content.parts[0].text) {
-        return data.candidates[0].content.parts[0].text;
+      if (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0].text) {
+        return data.candidates[0].content.parts[0].text.trim();
       } else {
-        throw new Error("No response generated");
+        throw new Error("No valid response generated from Gemini.");
       }
     } catch (error) {
       console.error("Gemini API error:", error);
@@ -185,7 +214,7 @@ const ChatBot = () => {
 
       {/* Chat Bot Window */}
       {isOpen && (
-        <div className="fixed bottom-6 right-6 w-96 h-[600px] bg-white rounded-2xl shadow-2xl flex flex-col z-50 border border-gray-200">
+        <div className="fixed bottom-6 right-6 w-[90vw] sm:w-96 h-[90vh] bg-white rounded-2xl shadow-2xl flex flex-col z-50 border border-gray-200">
           {/* Header */}
           <div className="bg-green-600 text-white p-4 rounded-t-2xl flex items-center justify-between">
             <div className="flex items-center space-x-3">
@@ -251,7 +280,7 @@ const ChatBot = () => {
 
           {/* Suggested Questions */}
           {messages.length <= 2 && (
-            <div className="px-4 pb-3">
+            <div className="px-4 pb-3 h-30 overflow-scroll">
               <p className="text-xs text-gray-500 mb-2">Try asking:</p>
               <div className="flex flex-wrap gap-2">
                 {suggestedQuestions.map((question, index) => (

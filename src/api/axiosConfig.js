@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const API = axios.create({
-  baseURL: "https://healthmatebackend.vercel.app", // backend base URL
+  baseURL: import.meta.env.VITE_API_URL, // backend base URL
 });
 
 // Add token automatically (if available)

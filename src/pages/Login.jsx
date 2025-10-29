@@ -67,13 +67,6 @@ const Login = () => {
     }
   };
 
-  const handleDemoLogin = async () => {
-    setFormData({
-      email: "demo@healthmate.com",
-      password: "demo123"
-    });
-  };
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 to-blue-50 py-8 px-4">
       <div className="max-w-md mx-auto">
@@ -169,18 +162,6 @@ const Login = () => {
               {errors.password && (
                 <p className="text-red-500 text-sm mt-1">{errors.password}</p>
               )}
-            </div>
-
-            {/* Remember Me Checkbox */}
-            <div className="mb-6 flex items-center">
-              <input
-                type="checkbox"
-                id="remember"
-                className="w-4 h-4 text-green-600 border-gray-300 rounded focus:ring-green-500"
-              />
-              <label htmlFor="remember" className="ml-2 text-sm text-gray-700">
-                Remember me for 30 days
-              </label>
             </div>
 
             {/* Submit Button */}

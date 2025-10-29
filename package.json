@@ -14,12 +14,15 @@
     "@tailwindcss/vite": "^4.1.14",
     "axios": "^1.12.2",
     "chart.js": "^4.5.1",
+    "dotenv": "^17.2.3",
     "firebase": "^12.4.0",
     "react": "^19.1.1",
     "react-chartjs-2": "^5.3.0",
     "react-dom": "^19.1.1",
+    "react-pdf": "^10.2.0",
     "react-router-dom": "^7.9.4",
-    "tailwindcss": "^4.1.14"
+    "tailwindcss": "^4.1.14",
+    "tesseract.js": "^6.0.1"
   },
   "devDependencies": {
     "@eslint/js": "^9.36.0",
