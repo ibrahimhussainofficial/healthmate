@@ -6,6 +6,9 @@ Built with React.js, Express.js, MongoDB, and Node.js, HealthMate combines smart
 
 ## 🚀 Live Links
 
+### 🔹 Frontend GitHub Repository
+👉 [https://github.com/ibrahimhussainofficial/healthmate](https://github.com/ibrahimhussainofficial/healthmate)
+
 ### 🔹 Frontend (Vercel)
 👉 [https://healthmateofficial.vercel.app/](https://healthmateofficial.vercel.app/)
 
